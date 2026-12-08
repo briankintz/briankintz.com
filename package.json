@@ -21,9 +21,5 @@
     "prettier": "^3.9.5",
     "prettier-plugin-astro": "^0.14.1"
   },
-  "overrides": {
-    "@vercel/routing-utils": {
-      "path-to-regexp": "6.3.0"
-    }
-  }
+  "packageManager": "pnpm@12.24.0"
 }
