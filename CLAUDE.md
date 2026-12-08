@@ -7,13 +7,13 @@ Personal site (briankintz.com) — Astro, fully static, deployed on **Vercel** (
 ## Commands
 
 ```bash
-npm run dev       # Dev server (localhost:4321)
-npm run build     # Production build → dist/
-npm run preview   # Serve the production build
-npx prettier --write <file>   # Format (.prettierrc: no semi, single quotes, 120)
+pnpm dev        # Dev server (localhost:4321)
+pnpm build      # Production build → .vercel/output/
+pnpm preview    # Serve the production build
+pnpm exec prettier --write <file>   # Format (.prettierrc: no semi, single quotes, 120)
 ```
 
-No test suite — `npm run build` is the gate (content collections are zod-validated at build time).
+No test suite — `pnpm build` is the gate (content collections are zod-validated at build time).
 
 ## Conventions (must follow)
 
@@ -29,6 +29,6 @@ No test suite — `npm run build` is the gate (content collections are zod-valid
 
 Before presenting work or opening a PR:
 
-1. `npm run build` passes and `npx prettier --check "src/**/*.{astro,ts,css}"` is clean.
+1. `pnpm build` passes and `pnpm exec prettier --check "src/**/*.{astro,ts,css}"` is clean.
 2. Pages still work with JS disabled (cookbook filter, ingredient checkboxes), make no external font/CDN/script requests, and hold Lighthouse ≥ 95 performance & accessibility.
 3. Run `/simplify`.
