@@ -1,6 +1,9 @@
 import { z } from 'astro/zod'
+import { toCookbook, type Cookbook } from './kruft'
+import { readFile } from './store'
 
-// Recipes come from Kruft, through a public address, at build time. If it's down or the data doesn't fit, the
+// At build time the recipes come from what Kruft sent to /api/recipes. Until it has sent something, and in builds
+// without the store (previews, local), they come from the old address. If that's down or the data doesn't fit, the
 // build fails and Vercel keeps serving the last good deployment. RECIPES_URL=fixture builds from a local sample, offline.
 const RECIPES_URL = process.env.RECIPES_URL ?? 'https://app.briankintz.com/api/public/recipes'
 
@@ -31,10 +34,13 @@ const cookbookSchema = z
     }
   })
 
-export type Recipe = z.infer<typeof recipe>
-type Cookbook = z.infer<typeof cookbookSchema>
-
 async function load(): Promise<Cookbook> {
+  const file = await readFile()
+  if (file) {
+    const { cookbook, problems } = toCookbook(file)
+    if (problems.length) throw new Error(`Recipes from Kruft: ${JSON.stringify(problems)}`)
+    return cookbook
+  }
   let raw: unknown
   if (RECIPES_URL === 'fixture') raw = (await import('../data/recipes.fixture.json')).default
   else {
