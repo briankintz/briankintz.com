@@ -2,15 +2,13 @@
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import Highlight from '../../components/Highlight.astro'
 import TagChip from '../../components/TagChip.astro'
-import { CATEGORIES, TAGS } from '../../content.config'
-import { CATEGORY_LABELS, effortDots, publishedRecipes, yieldMeta } from '../../lib/recipes'
+import { cookbook, effortDots, yieldMeta } from '../../lib/recipes'
 
-// Empty categories (breakfast, once drafts are excluded) render no heading.
-const recipes = await publishedRecipes()
-const sections = CATEGORIES.map((slug) => ({
-  label: CATEGORY_LABELS[slug],
-  recipes: recipes.filter((r) => r.data.category === slug),
-})).filter((s) => s.recipes.length > 0)
+// Empty categories render no heading.
+const { categories, tags, recipes } = await cookbook()
+const sections = categories
+  .map((label) => ({ label, recipes: recipes.filter((r) => r.category === label) }))
+  .filter((s) => s.recipes.length > 0)
 
 const chipLabel = (tag: string) => tag[0].toUpperCase() + tag.slice(1)
 ---
@@ -35,9 +33,9 @@ const chipLabel = (tag: string) => tag[0].toUpperCase() + tag.slice(1)
         <div class="chip-row">
           <button class="chip on" data-filter="category" data-value="all" aria-pressed="true"> All </button>
           {
-            CATEGORIES.map((cat) => (
+            categories.map((cat) => (
               <button class="chip" data-filter="category" data-value={cat} aria-pressed="false">
-                {CATEGORY_LABELS[cat]}
+                {cat}
               </button>
             ))
           }
@@ -48,7 +46,7 @@ const chipLabel = (tag: string) => tag[0].toUpperCase() + tag.slice(1)
         <div class="chip-row">
           <button class="chip on" data-filter="tag" data-value="all" aria-pressed="true"> All </button>
           {
-            TAGS.map((tag) => (
+            tags.map((tag) => (
               <button class="chip" data-filter="tag" data-value={tag} aria-pressed="false">
                 {chipLabel(tag)}
               </button>
@@ -68,22 +66,22 @@ const chipLabel = (tag: string) => tag[0].toUpperCase() + tag.slice(1)
             </span>
           </div>
           <div class="cards">
-            {recipes.map(({ id, data }) => {
-              const { label: yieldLabel, value: yieldValue } = yieldMeta(data)
+            {recipes.map((r) => {
+              const { label: yieldLabel, value: yieldValue } = yieldMeta(r.yield)
               return (
-                <a class="rcard" href={`/cookbook/${id}`} data-category={data.category} data-tags={data.tags.join('|')}>
-                  <h3>{data.title}</h3>
-                  <p>{data.tagline}</p>
-                  {data.tags.length > 0 && (
+                <a class="rcard" href={`/cookbook/${r.slug}`} data-category={r.category} data-tags={r.tags.join('|')}>
+                  <h3>{r.title}</h3>
+                  <p>{r.tagline}</p>
+                  {r.tags.length > 0 && (
                     <div class="tags-row">
-                      {data.tags.map((tag) => (
+                      {r.tags.map((tag) => (
                         <TagChip tag={tag} />
                       ))}
                     </div>
                   )}
                   <div class="meta">
                     <span>
-                      <b>effort</b> {effortDots(data.effort)}
+                      <b>effort</b> {effortDots(r.effort)}
                     </span>
                     <span>
                       <b>{yieldLabel.toLowerCase()}</b> {yieldValue}

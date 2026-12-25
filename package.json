@@ -1,5 +1,5 @@
 {
-  "name": "v3",
+  "name": "briankintz.com",
   "type": "module",
   "version": "0.0.1",
   "scripts": {
@@ -18,8 +18,9 @@
   },
   "devDependencies": {
     "@types/node": "^24.13.3",
-    "prettier": "^3.9.5",
+    "prettier": "^3.10.2",
     "prettier-plugin-astro": "^0.14.1"
   },
-  "packageManager": "pnpm@12.24.0"
+  "private": true,
+  "packageManager": "pnpm@12.30.1"
 }

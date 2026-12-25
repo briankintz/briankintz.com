@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Personal site (briankintz.com) — Astro, fully static, deployed on **Vercel** (`@astrojs/vercel` adapter). Built on the "Notebook" design system: dot-grid paper, white content blocks, Aleo slab headings + Lato body, purple/orange accents. [src/styles/tokens.css](src/styles/tokens.css) is the design source of truth ([docs/design-system.md](docs/design-system.md) is the importable full-system reference — keep it in sync when tokens or design rules change); `vercel.json` holds the security headers (redirects live on Cloudflare).
+Personal site (briankintz.com) — Astro, fully static, deployed on **Vercel** (`@astrojs/vercel` adapter; project `briankintz-com`). Built on the "Notebook" design system: dot-grid paper, white content blocks, Aleo slab headings + Lato body, purple/orange accents. [src/styles/tokens.css](src/styles/tokens.css) is the design source of truth ([docs/design-system.md](docs/design-system.md) is the importable full-system reference — keep it in sync when tokens or design rules change); `vercel.json` holds the security headers (redirects live on Cloudflare).
 
 ## Commands
 
@@ -13,7 +13,7 @@ pnpm preview    # Serve the production build
 pnpm exec prettier --write <file>   # Format (.prettierrc: no semi, single quotes, 120)
 ```
 
-No test suite — `pnpm build` is the gate (content collections are zod-validated at build time).
+No test suite — `pnpm build` is the gate (the recipes are zod-validated at build time).
 
 ## Conventions (must follow)
 
@@ -21,7 +21,7 @@ No test suite — `pnpm build` is the gate (content collections are zod-validate
 - **Icons are inline SVG only** — stroke-based, `currentColor`. No Font Awesome, no icon fonts, no emoji as UI. `grep -ri "fontawesome\|font-awesome\|fa-" src/` must return nothing. **One exception:** the Side Quests card watermarks are full-colour illustration SVGs in `public/quest-icons/` (purchased, no attribution required), rendered decoratively via lazy `<img>` — that pattern is for large card-art watermarks only, never UI icons.
 - **Fonts self-hosted** via Fontsource (Aleo headings, Lato body), only the weights actually used. No font/CDN requests in the production build.
 - **Minimal JS.** No UI framework, no islands. Progressive enhancement only (e.g. cookbook tag filter is a tiny vanilla script; everything works with JS disabled). Ingredient checkboxes are CSS-only. The one sanctioned first-party script is Vercel Web Analytics (`<Analytics />` in `BaseLayout`) — same-origin on Vercel, cookieless, no-ops without JS; don't strip it as a mystery script.
-- **Closed tag vocabulary** for recipes, enforced by the zod schema — never invent new tags or categories inline.
+- **Recipes come from Kruft.** The native app publishes its public recipes, and the cookbook builds from `https://app.briankintz.com/api/public/recipes` (`RECIPES_URL`; `RECIPES_URL=fixture` uses `src/data/recipes.fixture.json` offline). Recipes, categories and tags are edited in Kruft, never here; `src/lib/recipes.ts` validates the payload and fails the build if that address is down or a recipe uses an unknown category or tag. An update from Kruft that shows something new calls this project's deploy hook.
 - **Tone split:** Work content is straight and metric-led, no jokes (figures like `>10×`, `−95%` in `src/data/work.ts` stay exactly as written; they originate from cv.md in the briankintz/briankintz repo). Brian's light voice belongs only in Cookbook/Side Quests, sparingly. **Exception:** humor Brian wrote into cv.md himself (e.g. the "Bavarian - basst scho." language line) carries over verbatim — never sanitize his authored copy; the no-jokes rule binds agent-written copy only.
 - **Issue-driven branch & PR workflow** — reference or create a GitHub issue, branch off `main` with a descriptive name (`feat/…`, `fix/…`, `chore/…`), open a PR whose body starts with `Closes #NNN`. Never commit straight to `main`; Brian reviews and merges PRs.
 

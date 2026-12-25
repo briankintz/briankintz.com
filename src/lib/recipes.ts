@@ -1,25 +1,61 @@
-import { getCollection } from 'astro:content'
-import { CATEGORIES } from '../content.config'
+import { z } from 'astro/zod'
 
-export const CATEGORY_LABELS: Record<(typeof CATEGORIES)[number], string> = {
-  breakfast: 'Breakfast',
-  'main-courses': 'Main Courses',
-  'snacks-and-sides': 'Snacks & Sides',
-  bread: 'Bread',
-  'dips-and-sauces': 'Dips & Sauces',
-  desserts: 'Desserts',
+// Recipes come from Kruft, through a public address, at build time. If it's down or the data doesn't fit, the
+// build fails and Vercel keeps serving the last good deployment. RECIPES_URL=fixture builds from a local sample, offline.
+const RECIPES_URL = process.env.RECIPES_URL ?? 'https://app.briankintz.com/api/public/recipes'
+
+const group = z.object({ heading: z.string().nullable(), items: z.array(z.string()) })
+const recipe = z.object({
+  slug: z.string().regex(/^[a-z0-9-]+$/),
+  title: z.string().min(1),
+  tagline: z.string().min(1),
+  category: z.string(),
+  effort: z.number().int().min(1).max(3),
+  yield: z.string().min(1),
+  tags: z.array(z.string()).max(3),
+  tip: z.string().nullable(), // escaped HTML, like ingredients, steps and variations
+  source: z.string().url().nullable(),
+  ingredients: z.array(group).min(1),
+  steps: z.array(z.object({ html: z.string(), notes: z.array(z.string()) })).min(1),
+  variations: z.array(group),
+  updatedAt: z.string(),
+})
+const cookbookSchema = z
+  .object({ categories: z.array(z.string()), tags: z.array(z.string()), recipes: z.array(recipe) })
+  .superRefine((d, ctx) => {
+    for (const r of d.recipes) {
+      if (!d.categories.includes(r.category))
+        ctx.addIssue({ code: 'custom', message: `${r.slug}: unknown category "${r.category}"` })
+      for (const t of r.tags)
+        if (!d.tags.includes(t)) ctx.addIssue({ code: 'custom', message: `${r.slug}: unknown tag "${t}"` })
+    }
+  })
+
+export type Recipe = z.infer<typeof recipe>
+type Cookbook = z.infer<typeof cookbookSchema>
+
+async function load(): Promise<Cookbook> {
+  let raw: unknown
+  if (RECIPES_URL === 'fixture') raw = (await import('../data/recipes.fixture.json')).default
+  else {
+    const res = await fetch(RECIPES_URL, { signal: AbortSignal.timeout(20_000) })
+    if (!res.ok) throw new Error(`Recipes: ${RECIPES_URL} answered ${res.status}`)
+    raw = await res.json()
+  }
+  const parsed = cookbookSchema.safeParse(raw)
+  if (!parsed.success) throw new Error(`Recipes from ${RECIPES_URL} don't validate: ${parsed.error.message}`)
+  return parsed.data // ordered by category, then title — the index and prev/next alike
 }
+
+let cached: Promise<Cookbook> | undefined
+/** The cookbook, fetched once per build. */
+export const cookbook = () => (cached ??= load())
 
 export const effortDots = (effort: number) => '●'.repeat(effort) + '○'.repeat(3 - effort)
 
-/** The schema enforces exactly one of `makes`/`serves` — this picks whichever is set and its label. */
-export const yieldMeta = (data: { makes?: string; serves?: string }) =>
-  data.makes ? { label: 'Makes', value: data.makes } : { label: 'Serves', value: data.serves! }
+/** "Serves 4–6" → Serves / 4–6; anything else is what it makes. */
+export const yieldMeta = (y: string) =>
+  y.startsWith('Serves ') ? { label: 'Serves', value: y.slice(7) } : { label: 'Makes', value: y }
 
-/** Published recipes in browsing order: category (mockup order), then title — used by the index and prev/next alike. */
-export const publishedRecipes = async () =>
-  (await getCollection('recipes', ({ data }) => !data.draft)).sort(
-    (a, b) =>
-      CATEGORIES.indexOf(a.data.category) - CATEGORIES.indexOf(b.data.category) ||
-      a.data.title.localeCompare(b.data.title),
-  )
+/** "https://www.example.com/x" → "example.com". */
+export const sourceLabel = (href: string) => new URL(href).hostname.replace(/^www\./, '')
