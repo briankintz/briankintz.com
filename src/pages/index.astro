@@ -14,9 +14,9 @@ import {
   languages,
   techKeywords,
 } from '../data/work'
-import { publishedRecipes } from '../lib/recipes'
+import { cookbook } from '../lib/recipes'
 
-const recipeCount = (await publishedRecipes()).length
+const recipeCount = (await cookbook()).recipes.length
 ---
 
 <BaseLayout

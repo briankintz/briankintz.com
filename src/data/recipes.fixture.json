@@ -1,0 +1,69 @@
+{
+  "categories": ["Breakfast", "Main Courses", "Bread", "Desserts"],
+  "tags": ["spicy", "show-off", "comfort food", "quick"],
+  "recipes": [
+    {
+      "slug": "smoky-bean-chili",
+      "title": "Smoky Bean Chili",
+      "tagline": "Better on day two",
+      "category": "Main Courses",
+      "effort": 2,
+      "yield": "Serves 4–6",
+      "tags": ["spicy", "comfort food"],
+      "tip": "Make it <em>a day</em> ahead.",
+      "source": "https://www.example.com/chili",
+      "ingredients": [
+        { "heading": "Base", "items": ["2 onions", "3 cloves garlic", "1 tbsp smoked paprika"] },
+        { "heading": "Beans", "items": ["800 g black beans", "400 g chopped tomatoes", "Salt to taste"] }
+      ],
+      "steps": [
+        { "html": "Fry the onions until soft.", "notes": ["Low heat, no rush."] },
+        { "html": "Add the garlic and paprika, then the beans and tomatoes.", "notes": [] },
+        { "html": "Simmer for <strong>at least</strong> an hour.", "notes": [] }
+      ],
+      "variations": [{ "heading": null, "items": ["Swap half the beans for lentils."] }],
+      "updatedAt": "2026-12-01T10:00:00.000Z"
+    },
+    {
+      "slug": "rosemary-focaccia",
+      "title": "Rosemary Focaccia",
+      "tagline": "Dimples are mandatory",
+      "category": "Bread",
+      "effort": 3,
+      "yield": "1 tray",
+      "tags": ["show-off"],
+      "tip": null,
+      "source": null,
+      "ingredients": [
+        { "heading": null, "items": ["500 g bread flour", "400 ml water", "10 g salt", "~60 ml olive oil"] }
+      ],
+      "steps": [
+        { "html": "Mix and rest overnight in the fridge.", "notes": [] },
+        { "html": "Stretch into the tray, dimple, top with rosemary and bake at 230 °C.", "notes": [] }
+      ],
+      "variations": [],
+      "updatedAt": "2026-12-01T10:00:00.000Z"
+    },
+    {
+      "slug": "brown-butter-cookies",
+      "title": "Brown Butter Cookies",
+      "tagline": "Bake half, freeze half",
+      "category": "Desserts",
+      "effort": 2,
+      "yield": "About 24 cookies",
+      "tags": ["comfort food"],
+      "tip": null,
+      "source": null,
+      "ingredients": [
+        { "heading": null, "items": ["250 g butter", "300 g flour", "200 g sugar"] },
+        { "heading": "Filling", "items": ["150 g dark chocolate", "100 g milk chocolate"] }
+      ],
+      "steps": [
+        { "html": "Brown the butter and let it cool.", "notes": [] },
+        { "html": "Mix, scoop and bake.", "notes": [] }
+      ],
+      "variations": [{ "heading": "Serving Ideas", "items": ["With vanilla ice cream."] }],
+      "updatedAt": "2026-12-01T10:00:00.000Z"
+    }
+  ]
+}

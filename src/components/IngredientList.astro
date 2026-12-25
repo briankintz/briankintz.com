@@ -1,30 +1,40 @@
 ---
-// Renders a recipe's `## Ingredients` section (rendered-markdown HTML) as a CSS-only
-// checkable list: each <li>'s inline content is wrapped in <label><input/><span>,
-// stopping before any nested <ul> so two-level lists keep their sublist outside the
-// label. `### <group>` subheads survive as <h3> group labels; nested groups indent.
+// A recipe's ingredients as a CSS-only checkable list. Group headings become purple labels.
+// Items arrive as escaped HTML from the recipes address.
+import type { Recipe } from '../lib/recipes'
+
 interface Props {
-  html: string
+  groups: Recipe['ingredients']
 }
-const { html } = Astro.props
-const checkable = html.replace(
-  /<li>([\s\S]*?)(?=<ul>|<\/li>)/g,
-  (_, text) => `<li><label><input type="checkbox" /><span>${text.trim()}</span></label>`,
-)
+const { groups } = Astro.props
 ---
 
-<div class="ing" set:html={checkable} />
+<div class="ing">
+  {
+    groups.map((g) => (
+      <>
+        {g.heading && <h3 set:html={g.heading} />}
+        <ul>
+          {g.items.map((item) => (
+            <li>
+              <label>
+                <input type="checkbox" />
+                <span set:html={item} />
+              </label>
+            </li>
+          ))}
+        </ul>
+      </>
+    ))
+  }
+</div>
 
 <style>
-  .ing :global(ul) {
+  .ing ul {
     list-style: none;
   }
 
-  .ing :global(ul ul) {
-    margin-left: 28px; /* nested groups (chocolate-chip-cookies) indent under the parent label */
-  }
-
-  .ing :global(label) {
+  .ing label {
     display: flex;
     gap: 12px;
     align-items: baseline;
@@ -34,7 +44,7 @@ const checkable = html.replace(
     padding: 8px 0;
   }
 
-  .ing :global(input) {
+  .ing input {
     width: 16px;
     height: 16px;
     accent-color: var(--color-purple);
@@ -43,14 +53,14 @@ const checkable = html.replace(
     cursor: pointer;
   }
 
-  .ing :global(input:checked + span) {
+  .ing input:checked + span {
     color: var(--color-soft);
     text-decoration: line-through;
     text-decoration-color: var(--color-orange);
   }
 
-  /* `### <group>` subheads become purple group labels */
-  .ing :global(h3) {
+  /* Group headings become purple group labels */
+  .ing h3 {
     font-family: var(--font-sans);
     font-size: var(--text-label);
     font-weight: 700;

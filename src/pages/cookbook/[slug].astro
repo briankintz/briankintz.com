@@ -5,40 +5,25 @@ import IngredientList from '../../components/IngredientList.astro'
 import Highlight from '../../components/Highlight.astro'
 import LinkButton from '../../components/LinkButton.astro'
 import TagChip from '../../components/TagChip.astro'
-import { CATEGORY_LABELS, effortDots, publishedRecipes, yieldMeta } from '../../lib/recipes'
+import { cookbook, effortDots, sourceLabel, yieldMeta } from '../../lib/recipes'
 
 export async function getStaticPaths() {
   // prev/next follow the cookbook index's browsing order (category, then title)
-  const recipes = await publishedRecipes()
+  const { recipes } = await cookbook()
   return recipes.map((recipe, i) => ({
-    params: { slug: recipe.id },
+    params: { slug: recipe.slug },
     props: { recipe, prev: recipes[i - 1], next: recipes[i + 1] },
   }))
 }
 
 const { recipe, prev, next } = Astro.props
-const { title, tagline, category, effort, tags, tip } = recipe.data
-const { label: yieldLabel, value: yieldValue } = yieldMeta(recipe.data)
-
-// Split the rendered markdown into its `## <heading>` sections: split with a capture
-// group yields [preamble, heading, body, heading, body, ...].
-const parts = (recipe.rendered?.html ?? '').split(/<h2[^>]*>([\s\S]*?)<\/h2>/)
-const preamble = parts[0].trim() // e.g. hamburger-buns' attribution blockquote above ## Ingredients
-const sections = []
-for (let i = 1; i < parts.length; i += 2) sections.push({ heading: parts[i].trim(), html: parts[i + 1] })
-
-const ingredients = sections.find((s) => s.heading === 'Ingredients')
-const method = sections.find((s) => s.heading === 'Method')
-const extras = sections.filter((s) => s !== ingredients && s !== method) // Variations, Serving Ideas, ...
-// Drafts are excluded from routes, so every published recipe must follow the body convention.
-if (!ingredients || !method) throw new Error(`${recipe.id}: recipe body needs ## Ingredients and ## Method`)
+const { title, tagline, category, effort, tags, tip, source, ingredients, steps, variations } = recipe
+const { label: yieldLabel, value: yieldValue } = yieldMeta(recipe.yield)
 
 // Highlighter swipe on the last word of the title — once per page, as in the mockup
 const words = title.split(' ')
 const hlWord = words.pop()
 const titleLead = words.join(' ')
-
-const categoryLabel = CATEGORY_LABELS[category]
 ---
 
 <BaseLayout
@@ -50,7 +35,13 @@ const categoryLabel = CATEGORY_LABELS[category]
       <a class="back" href="/cookbook">← All recipes</a>
       <h1>{titleLead}{titleLead && ' '}<Highlight>{hlWord}</Highlight></h1>
       <p class="tagline">{tagline}</p>
-      {preamble && <div class="preamble" set:html={preamble} />}
+      {
+        source && (
+          <p class="preamble">
+            Original recipe from <a href={source}>{sourceLabel(source)}</a>
+          </p>
+        )
+      }
       {
         tags.length > 0 && (
           <div class="tags-row">
@@ -61,7 +52,7 @@ const categoryLabel = CATEGORY_LABELS[category]
         )
       }
       <div class="meta-strip">
-        <div class="meta-cell"><b>Category</b><span>{categoryLabel}</span></div>
+        <div class="meta-cell"><b>Category</b><span>{category}</span></div>
         <div class="meta-cell"><b>Effort</b><span class="dots">{effortDots(effort)}</span></div>
         <div class="meta-cell"><b>{yieldLabel}</b><span>{yieldValue}</span></div>
       </div>
@@ -70,7 +61,7 @@ const categoryLabel = CATEGORY_LABELS[category]
     <div class="r-body">
       <aside class="ing-card">
         <h2>Ingredients</h2>
-        <IngredientList html={ingredients.html} />
+        <IngredientList groups={ingredients} />
       </aside>
 
       <article class="method">
@@ -79,16 +70,33 @@ const categoryLabel = CATEGORY_LABELS[category]
           tip && (
             <div class="tip">
               <Icon name="bulb" />
-              <p>{tip}</p>
+              <p set:html={tip} />
             </div>
           )
         }
-        <div class="steps" set:html={method.html} />
+        <ol class="steps">
+          {
+            steps.map((step) => (
+              <li>
+                <p set:html={step.html} />
+                {step.notes.map((note) => (
+                  <blockquote>
+                    <p set:html={note} />
+                  </blockquote>
+                ))}
+              </li>
+            ))
+          }
+        </ol>
         {
-          extras.map((section) => (
+          variations.map((g) => (
             <section class="extra">
-              <h2>{section.heading}</h2>
-              <div class="prose" set:html={section.html} />
+              <h2 set:html={g.heading ?? 'Variations'} />
+              <ul class="prose">
+                {g.items.map((item) => (
+                  <li set:html={item} />
+                ))}
+              </ul>
             </section>
           ))
         }
@@ -98,8 +106,8 @@ const categoryLabel = CATEGORY_LABELS[category]
     <nav class="r-nav" aria-label="More recipes">
       {
         prev ? (
-          <LinkButton class="r-btn" href={`/cookbook/${prev.id}`}>
-            ← Previous: {prev.data.title}
+          <LinkButton class="r-btn" href={`/cookbook/${prev.slug}`}>
+            ← Previous: {prev.title}
           </LinkButton>
         ) : (
           <span />
@@ -107,8 +115,8 @@ const categoryLabel = CATEGORY_LABELS[category]
       }
       {
         next && (
-          <LinkButton class="r-btn" href={`/cookbook/${next.id}`}>
-            Next: {next.data.title} →
+          <LinkButton class="r-btn" href={`/cookbook/${next.slug}`}>
+            Next: {next.title} →
           </LinkButton>
         )
       }
@@ -153,9 +161,6 @@ const categoryLabel = CATEGORY_LABELS[category]
 
   .preamble {
     margin-top: 14px;
-  }
-
-  .preamble :global(p) {
     font-family: var(--font-slab);
     font-style: italic;
     font-size: 14.5px;
@@ -163,7 +168,7 @@ const categoryLabel = CATEGORY_LABELS[category]
   }
 
   /* Content links are structural — purple, everywhere in the recipe body */
-  .preamble :global(a),
+  .preamble a,
   .r-body :global(a) {
     color: var(--color-purple);
   }
@@ -261,12 +266,12 @@ const categoryLabel = CATEGORY_LABELS[category]
     margin-bottom: 22px;
   }
 
-  .steps :global(ol) {
+  .steps {
     list-style: none;
     counter-reset: step;
   }
 
-  .steps :global(ol > li) {
+  .steps > li {
     counter-increment: step;
     position: relative;
     padding: 0 0 26px 56px;
@@ -274,7 +279,7 @@ const categoryLabel = CATEGORY_LABELS[category]
     color: var(--color-soft);
   }
 
-  .steps :global(ol > li)::before {
+  .steps > li::before {
     content: counter(step);
     position: absolute;
     left: 0;
@@ -292,7 +297,7 @@ const categoryLabel = CATEGORY_LABELS[category]
     justify-content: center;
   }
 
-  .steps :global(ol > li:not(:last-child))::after {
+  .steps > li:not(:last-child)::after {
     content: '';
     position: absolute;
     left: 17px;
@@ -303,7 +308,7 @@ const categoryLabel = CATEGORY_LABELS[category]
   }
 
   /* Blockquotes inside a step are Brian's margin notes */
-  .steps :global(blockquote) {
+  .steps blockquote {
     font-family: var(--font-slab);
     font-style: italic;
     font-size: 13.5px;
@@ -344,17 +349,13 @@ const categoryLabel = CATEGORY_LABELS[category]
   }
 
   .extra .prose {
+    padding-left: 22px;
     font-size: var(--text-body);
     color: var(--color-soft);
   }
 
-  .extra .prose :global(p + p),
-  .extra .prose :global(li + li) {
+  .extra .prose li + li {
     margin-top: 8px;
-  }
-
-  .extra .prose :global(ul) {
-    padding-left: 22px;
   }
 
   /* ---------- prev/next ---------- */
