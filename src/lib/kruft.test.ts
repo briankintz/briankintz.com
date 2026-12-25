@@ -115,7 +115,10 @@ test('a new file starts a build, the same one does not', async () => {
   assert.equal((await call('PUT', file())).status, 202)
   assert.equal((await call('PUT', file({ updatedAt: 'later' }))).status, 200)
   assert.equal(state.builds, 1)
-  assert.deepEqual(await (await call('GET')).json(), file({ updatedAt: 'later' }))
+  assert.deepEqual(await (await call('GET')).json(), {
+    ...file({ updatedAt: 'later' }),
+    pages: 'https://briankintz.com/cookbook/{slug}',
+  })
   assert.equal((await call('PUT', { ...file(), entries: [] })).status, 202)
 })
 

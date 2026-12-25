@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { fileSchema, toCookbook, type KruftFile } from './kruft.ts'
 
+const SITE = 'https://briankintz.com'
 const MAX_BYTES = 1024 * 1024
 
 export type Deps = {
@@ -29,7 +30,8 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
   try {
     if (request.method === 'GET') {
       const file = await deps.read()
-      return file ? answer(200, file) : answer(404, { error: 'nothing-yet' })
+      // `pages` tells Kruft where an entry's page is.
+      return file ? answer(200, { ...file, pages: `${SITE}/cookbook/{slug}` }) : answer(404, { error: 'nothing-yet' })
     }
     return await take(request, deps)
   } catch (e) {
