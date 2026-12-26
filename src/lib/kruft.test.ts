@@ -68,6 +68,7 @@ test('what is missing or wrong is named', () => {
     ['ingredients', 'Only a heading:'],
     ['steps', '1.'],
     ['source', 'javascript:alert(1)'],
+    ['source', 'https://example.com:99999/x'],
   ] as const)
     assert.deepEqual(fields(file({}, { [key]: bad })), [key], key)
   const two = file()
