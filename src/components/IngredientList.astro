@@ -1,7 +1,7 @@
 ---
 // A recipe's ingredients as a CSS-only checkable list. Group headings become purple labels.
-// Items arrive as escaped HTML from the recipes address.
-import type { Recipe } from '../lib/recipes'
+// Items are escaped HTML from lib/kruft.ts.
+import type { Recipe } from '../lib/kruft'
 
 interface Props {
   groups: Recipe['ingredients']
