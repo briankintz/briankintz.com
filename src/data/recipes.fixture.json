@@ -1,69 +1,106 @@
 {
-  "categories": ["Breakfast", "Main Courses", "Bread", "Desserts"],
-  "tags": ["spicy", "show-off", "comfort food", "quick"],
-  "recipes": [
+  "format": "kruft.collection",
+  "version": 1,
+  "name": "Recipes",
+  "fields": [
+    {
+      "key": "category",
+      "label": "Category",
+      "type": "enum",
+      "options": ["Breakfast", "Main Courses", "Bread", "Desserts"]
+    },
+    {
+      "key": "tagline",
+      "label": "Tagline",
+      "type": "text"
+    },
+    {
+      "key": "effort",
+      "label": "Effort",
+      "type": "number"
+    },
+    {
+      "key": "yield",
+      "label": "Yield",
+      "type": "text"
+    },
+    {
+      "key": "source",
+      "label": "Source",
+      "type": "url"
+    },
+    {
+      "key": "tip",
+      "label": "Tip",
+      "type": "text"
+    },
+    {
+      "key": "ingredients",
+      "label": "Ingredients",
+      "type": "text"
+    },
+    {
+      "key": "steps",
+      "label": "Steps",
+      "type": "text"
+    },
+    {
+      "key": "variations",
+      "label": "Variations",
+      "type": "text"
+    }
+  ],
+  "entries": [
     {
       "slug": "smoky-bean-chili",
       "title": "Smoky Bean Chili",
-      "tagline": "Better on day two",
-      "category": "Main Courses",
-      "effort": 2,
-      "yield": "Serves 4–6",
       "tags": ["spicy", "comfort food"],
-      "tip": "Make it <em>a day</em> ahead.",
-      "source": "https://www.example.com/chili",
-      "ingredients": [
-        { "heading": "Base", "items": ["2 onions", "3 cloves garlic", "1 tbsp smoked paprika"] },
-        { "heading": "Beans", "items": ["800 g black beans", "400 g chopped tomatoes", "Salt to taste"] }
-      ],
-      "steps": [
-        { "html": "Fry the onions until soft.", "notes": ["Low heat, no rush."] },
-        { "html": "Add the garlic and paprika, then the beans and tomatoes.", "notes": [] },
-        { "html": "Simmer for <strong>at least</strong> an hour.", "notes": [] }
-      ],
-      "variations": [{ "heading": null, "items": ["Swap half the beans for lentils."] }],
-      "updatedAt": "2026-12-01T10:00:00.000Z"
+      "updatedAt": "2026-12-01T10:00:00.000Z",
+      "fields": {
+        "category": "Main Courses",
+        "tagline": "Better on day two",
+        "effort": 2,
+        "yield": "Serves 4–6",
+        "source": "https://www.example.com/chili",
+        "tip": "Make it _a day_ ahead.",
+        "ingredients": "### Base\n2 onions\n3 cloves garlic\n1 tbsp smoked paprika\n### Beans\n800 g black beans\n400 g chopped tomatoes\nSalt to taste",
+        "steps": "Fry the onions until soft.\n> Low heat, no rush.\nAdd the garlic and paprika, then the beans and tomatoes.\nSimmer for **at least** an hour.",
+        "variations": "Swap half the beans for lentils."
+      }
     },
     {
       "slug": "rosemary-focaccia",
       "title": "Rosemary Focaccia",
-      "tagline": "Dimples are mandatory",
-      "category": "Bread",
-      "effort": 3,
-      "yield": "1 tray",
       "tags": ["show-off"],
-      "tip": null,
-      "source": null,
-      "ingredients": [
-        { "heading": null, "items": ["500 g bread flour", "400 ml water", "10 g salt", "~60 ml olive oil"] }
-      ],
-      "steps": [
-        { "html": "Mix and rest overnight in the fridge.", "notes": [] },
-        { "html": "Stretch into the tray, dimple, top with rosemary and bake at 230 °C.", "notes": [] }
-      ],
-      "variations": [],
-      "updatedAt": "2026-12-01T10:00:00.000Z"
+      "updatedAt": "2026-12-01T10:00:00.000Z",
+      "fields": {
+        "category": "Bread",
+        "tagline": "Dimples are mandatory",
+        "effort": 3,
+        "yield": "1 tray",
+        "source": null,
+        "tip": null,
+        "ingredients": "500 g bread flour\n400 ml water\n10 g salt\n~60 ml olive oil",
+        "steps": "Mix and rest overnight in the fridge.\nStretch into the tray, dimple, top with rosemary and bake at 230 °C.",
+        "variations": null
+      }
     },
     {
       "slug": "brown-butter-cookies",
       "title": "Brown Butter Cookies",
-      "tagline": "Bake half, freeze half",
-      "category": "Desserts",
-      "effort": 2,
-      "yield": "About 24 cookies",
       "tags": ["comfort food"],
-      "tip": null,
-      "source": null,
-      "ingredients": [
-        { "heading": null, "items": ["250 g butter", "300 g flour", "200 g sugar"] },
-        { "heading": "Filling", "items": ["150 g dark chocolate", "100 g milk chocolate"] }
-      ],
-      "steps": [
-        { "html": "Brown the butter and let it cool.", "notes": [] },
-        { "html": "Mix, scoop and bake.", "notes": [] }
-      ],
-      "variations": [{ "heading": "Serving Ideas", "items": ["With vanilla ice cream."] }],
-      "updatedAt": "2026-12-01T10:00:00.000Z"
+      "updatedAt": "2026-12-01T10:00:00.000Z",
+      "fields": {
+        "category": "Desserts",
+        "tagline": "Bake half, freeze half",
+        "effort": 2,
+        "yield": "About 24 cookies",
+        "source": null,
+        "tip": null,
+        "ingredients": "250 g butter\n300 g flour\n200 g sugar\n### Filling\n150 g dark chocolate\n100 g milk chocolate",
+        "steps": "Brown the butter and let it cool.\nMix, scoop and bake.",
+        "variations": "### Serving Ideas\nWith vanilla ice cream."
+      }
     }
   ]
 }
